@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hatim Dağıt · Namaz Koçu</title>
+<meta name="description" content="Hatim oluşturun, paylaşın; herkes adını yazıp 30 cüzden birini alsın.">
+<meta name="theme-color" content="#1B4332">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📖</text></svg>">
+<style>
+  :root {
+    --bg: #F8F5EE; --surface: #FFFDF8; --raised: #F1ECE1; --primary: #1B4332; --primary-soft: #2D6A4F;
+    --gold: #B88A3B; --text: #1E2421; --muted: #5B635E; --divider: #E2DACB; --danger: #B5452F; --on-primary: #F8F5EE;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0D1B1E; --surface: #142A2E; --raised: #1B3539; --primary: #6FBF98; --primary-soft: #4E9C78;
+      --gold: #D4AF37; --text: #EAE6DF; --muted: #A9A49B; --divider: #274146; --danger: #E8846B; --on-primary: #0D1B1E;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  main { max-width: 560px; margin: 0 auto; padding: 20px 16px 48px; }
+  header.top { text-align: center; padding: 12px 0 8px; }
+  .bismillah { font-family: "Amiri", "Scheherazade New", "Traditional Arabic", serif; font-size: 26px; color: var(--primary); }
+  h1 { font-family: Georgia, "Times New Roman", serif; font-weight: 600; font-size: 28px; margin: 4px 0; }
+  h2 { font-family: Georgia, "Times New Roman", serif; font-weight: 600; font-size: 20px; margin: 0 0 8px; }
+  .muted { color: var(--muted); font-size: 14px; }
+  .card {
+    background: var(--surface); border: 1px solid var(--divider); border-radius: 20px;
+    padding: 18px; margin: 14px 0;
+  }
+  label { display: block; font-size: 14px; color: var(--muted); margin: 10px 0 4px; }
+  input, textarea {
+    width: 100%; font: inherit; color: var(--text); background: var(--bg);
+    border: 1px solid var(--divider); border-radius: 12px; padding: 11px 12px;
+  }
+  textarea { min-height: 70px; resize: vertical; }
+  input:focus, textarea:focus { outline: 2px solid var(--primary-soft); outline-offset: 1px; }
+  button, .button {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    font: inherit; font-weight: 600; border: 0; border-radius: 999px; padding: 12px 18px;
+    cursor: pointer; text-decoration: none; width: 100%; margin-top: 12px;
+    background: var(--primary); color: var(--on-primary);
+  }
+  button.secondary, .button.secondary { background: var(--raised); color: var(--primary); }
+  button.danger { background: var(--raised); color: var(--danger); }
+  button:disabled { opacity: .55; cursor: default; }
+  .row { display: flex; gap: 10px; }
+  .row > * { flex: 1; }
+  .code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-weight: 700; letter-spacing: 3px; color: var(--gold); }
+  .progress { height: 8px; background: var(--raised); border-radius: 99px; overflow: hidden; display: flex; margin: 10px 0 4px; }
+  .progress .read { background: var(--gold); }
+  .progress .taken { background: var(--primary-soft); }
+  .grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 10px; }
+  .juz {
+    border-radius: 14px; padding: 8px 4px; min-height: 66px; text-align: center; cursor: pointer;
+    background: var(--raised); color: var(--text); border: 1px solid transparent; font: inherit; margin: 0; width: auto;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  }
+  .juz .n { font-weight: 700; font-size: 17px; }
+  .juz .who { font-size: 11px; line-height: 1.2; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .juz.taken { background: var(--primary-soft); color: var(--on-primary); }
+  .juz.read { background: var(--gold); color: #1E2421; }
+  .juz.mine { border-color: var(--text); box-shadow: 0 0 0 2px var(--surface) inset; }
+  .legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 13px; color: var(--muted); margin-top: 10px; }
+  .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 5px; vertical-align: -1px; }
+  .error { color: var(--danger); font-size: 14px; margin-top: 8px; }
+  .list a { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; color: var(--text); text-decoration: none; border-bottom: 1px solid var(--divider); }
+  .list a:last-child { border-bottom: 0; }
+  dialog {
+    border: 0; border-radius: 22px; padding: 20px; width: min(92vw, 420px);
+    background: var(--surface); color: var(--text); box-shadow: 0 20px 60px rgba(0,0,0,.35);
+  }
+  dialog::backdrop { background: rgba(0,0,0,.4); }
+  footer { text-align: center; margin-top: 28px; }
+  footer a { color: var(--primary); }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <header class="top">
+    <div class="bismillah">بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ</div>
+    <h1>Hatim Dağıt</h1>
+    <div class="muted">Hatim oluşturun, paylaşın; herkes adını yazıp bir cüz alsın.</div>
+  </header>
+
+  <!-- Ana sayfa: oluştur / katıl / hatimlerim -->
+  <section id="home" class="hidden">
+    <div class="card">
+      <h2>Yeni hatim</h2>
+      <form id="create-form">
+        <label for="title">Hatim adı</label>
+        <input id="title" maxlength="120" required placeholder="Örn. Annem için hatim">
+        <label for="note">Niyet / açıklama (isteğe bağlı)</label>
+        <textarea id="note" maxlength="1000" placeholder="Örn. Şifa niyetiyle okunacaktır."></textarea>
+        <label for="dua">Hatim duası tarihi (isteğe bağlı)</label>
+        <input id="dua" type="datetime-local">
+        <button type="submit" id="create-btn">Hatim oluştur</button>
+        <div class="error" id="create-error"></div>
+      </form>
+    </div>
+    <div class="card">
+      <h2>Kodla katıl</h2>
+      <form id="join-form" class="row" style="align-items:flex-end">
+        <div>
+          <label for="code">6 haneli kod</label>
+          <input id="code" maxlength="6" autocapitalize="characters" autocomplete="off" placeholder="ABC123" style="text-transform:uppercase;letter-spacing:3px">
+        </div>
+        <div style="flex:0 0 110px"><button type="submit">Aç</button></div>
+      </form>
+      <div class="error" id="join-error"></div>
+    </div>
+    <div class="card hidden" id="mine-card">
+      <h2>Hatimlerim</h2>
+      <div class="list" id="mine-list"></div>
+    </div>
+  </section>
+
+  <!-- Hatim sayfası -->
+  <section id="hatim" class="hidden">
+    <div class="card">
+      <div class="muted">Kod: <span class="code" id="h-code"></span></div>
+      <h2 id="h-title" style="margin-top:6px"></h2>
+      <div id="h-note" class="muted"></div>
+      <div id="h-dua" class="muted" style="margin-top:6px"></div>
+      <div class="progress"><div class="read" id="p-read"></div><div class="taken" id="p-taken"></div></div>
+      <div class="muted" id="h-stats"></div>
+      <div class="row">
+        <button id="share-btn">Paylaş</button>
+        <a class="button secondary" id="app-link" href="#">Uygulamada aç</a>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Cüzler</h2>
+      <div class="muted">Boş bir cüze dokunup adınızı yazın. Okuyunca "okudum" olarak işaretleyin.</div>
+      <div class="grid" id="grid"></div>
+      <div class="legend">
+        <span><span class="dot" style="background:var(--raised);border:1px solid var(--divider)"></span>Boş</span>
+        <span><span class="dot" style="background:var(--primary-soft)"></span>Alındı</span>
+        <span><span class="dot" style="background:var(--gold)"></span>Okundu</span>
+      </div>
+      <div class="error" id="grid-error"></div>
+    </div>
+    <a class="button secondary" href="./">← Ana sayfa</a>
+  </section>
+
+  <section id="loading" class="card muted" style="text-align:center">Yükleniyor…</section>
+  <section id="fatal" class="card hidden"><div class="error" id="fatal-text"></div></section>
+
+  <footer class="muted">
+    <a href="namazkocu://">Namaz Koçu</a> · iPhone uygulamasında da aynı hatim görünür.
+  </footer>
+</main>
+
+<dialog id="dlg">
+  <h2 id="dlg-title"></h2>
+  <div id="dlg-body" class="muted"></div>
+  <form id="dlg-name-form" class="hidden" method="dialog">
+    <label for="dlg-name">Adınız</label>
+    <input id="dlg-name" maxlength="60" autocomplete="name" placeholder="Adınız (görünür)">
+    <button type="submit" id="dlg-claim">Bu cüzü al</button>
+  </form>
+  <div id="dlg-actions"></div>
+  <div class="error" id="dlg-error"></div>
+  <button class="secondary" id="dlg-close" type="button">Kapat</button>
+</dialog>
+
+<script type="module">
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+// Supabase proje bilgileri. Anon anahtarı herkese açık olacak şekilde tasarlanmıştır;
+// erişim veritabanındaki satır güvenliği kurallarıyla sınırlanır (Backend/supabase/hatim.sql).
+const SUPABASE_URL = "";
+const SUPABASE_ANON_KEY = "";
+
+const $ = (id) => document.getElementById(id);
+const show = (id) => $(id).classList.remove("hidden");
+const hide = (id) => $(id).classList.add("hidden");
+const MINE_KEY = "hatim.mine";
+const NAME_KEY = "hatim.name";
+
+function fatal(message) {
+  hide("loading"); hide("home"); hide("hatim");
+  $("fatal-text").textContent = message;
+  show("fatal");
+}
+
+if (!SUPABASE_URL || !SUPABASE_ANON_KEY) {
+  fatal("Hatim servisi henüz ayarlanmadı.");
+  throw new Error("Supabase yapılandırılmadı");
+}
+
+const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { persistSession: true, autoRefreshToken: true } });
+
+async function userId() {
+  const { data } = await supabase.auth.getSession();
+  if (data.session) return data.session.user.id;
+  const { data: created, error } = await supabase.auth.signInAnonymously();
+  if (error) throw new Error("Oturum açılamadı: " + error.message);
+  return created.user.id;
+}
+
+function makeCode() {
+  const alphabet = "ABCDEFGHJKLMNPRSTUVYZ23456789";
+  const bytes = crypto.getRandomValues(new Uint8Array(6));
+  return Array.from(bytes, (b) => alphabet[b % alphabet.length]).join("");
+}
+
+function mine() {
+  try { return JSON.parse(localStorage.getItem(MINE_KEY) || "[]"); } catch { return []; }
+}
+function remember(hatim) {
+  const list = mine().filter((h) => h.code !== hatim.code);
+  list.unshift({ code: hatim.code, title: hatim.title });
+  localStorage.setItem(MINE_KEY, JSON.stringify(list.slice(0, 30)));
+}
+
+function hatimURL(code) {
+  const url = new URL(location.href);
+  url.search = ""; url.hash = "";
+  url.searchParams.set("k", code);
+  return url.toString();
+}
+
+function friendly(error) {
+  const msg = (error && error.message) || String(error);
+  if (/Failed to fetch|NetworkError|network/i.test(msg)) return "İnternet bağlantısı yok. Lütfen tekrar deneyin.";
+  return msg;
+}
+
+// MARK: Ana sayfa
+
+function renderHome() {
+  hide("loading"); show("home");
+  const list = mine();
+  if (list.length) {
+    show("mine-card");
+    const container = $("mine-list");
+    container.replaceChildren();
+    for (const item of list) {
+      const a = document.createElement("a");
+      a.href = hatimURL(item.code);
+      const title = document.createElement("span");
+      title.textContent = item.title;
+      const code = document.createElement("span");
+      code.className = "code"; code.textContent = item.code;
+      a.append(title, code);
+      container.append(a);
+    }
+  }
+}
+
+$("create-form").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const button = $("create-btn");
+  button.disabled = true; $("create-error").textContent = "";
+  try {
+    await userId();
+    const title = $("title").value.trim();
+    const note = $("note").value.trim();
+    const dua = $("dua").value ? new Date($("dua").value).toISOString() : null;
+    let created = null;
+    for (let attempt = 0; attempt < 3 && !created; attempt++) {
+      const { data, error } = await supabase.from("hatims")
+        .insert({ code: makeCode(), title, note, dua_date: dua }).select().single();
+      if (error && error.code === "23505") continue; // kod çakıştı
+      if (error) throw error;
+      created = data;
+    }
+    if (!created) throw new Error("Hatim oluşturulamadı, tekrar deneyin.");
+    remember(created);
+    location.href = hatimURL(created.code);
+  } catch (error) {
+    $("create-error").textContent = friendly(error);
+    button.disabled = false;
+  }
+});
+
+$("join-form").addEventListener("submit", (event) => {
+  event.preventDefault();
+  const code = $("code").value.trim().toUpperCase();
+  if (!/^[A-Z0-9]{6}$/.test(code)) { $("join-error").textContent = "Kod 6 harf/rakam olmalı."; return; }
+  location.href = hatimURL(code);
+});
+
+// MARK: Hatim sayfası
+
+let hatim = null;
+let claims = new Map();
+let me = null;
+
+async function loadHatim(code) {
+  const { data, error } = await supabase.from("hatims").select("*").eq("code", code).maybeSingle();
+  if (error) throw error;
+  return data;
+}
+
+async function loadClaims() {
+  const { data, error } = await supabase.from("hatim_juz")
+    .select("juz,name,status,owner").eq("hatim_id", hatim.id).order("juz");
+  if (error) throw error;
+  claims = new Map(data.map((row) => [row.juz, row]));
+}
+
+function renderHatim() {
+  hide("loading"); show("hatim");
+  document.title = hatim.title + " · Hatim Dağıt";
+  $("h-code").textContent = hatim.code;
+  $("h-title").textContent = hatim.title;
+  $("h-note").textContent = hatim.note || "";
+  $("h-dua").textContent = hatim.dua_date
+    ? "Hatim duası: " + new Date(hatim.dua_date).toLocaleString("tr-TR", { dateStyle: "long", timeStyle: "short" })
+    : "";
+  $("app-link").href = "namazkocu://hatim/" + hatim.code;
+  renderGrid();
+}
+
+function renderGrid() {
+  const read = [...claims.values()].filter((c) => c.status === 2).length;
+  const taken = claims.size - read;
+  $("p-read").style.width = (read / 30 * 100) + "%";
+  $("p-taken").style.width = (taken / 30 * 100) + "%";
+  $("h-stats").textContent = `${claims.size}/30 cüz alındı · ${read} cüz okundu · ${30 - claims.size} cüz boş`;
+
+  const grid = $("grid");
+  grid.replaceChildren();
+  for (let juz = 1; juz <= 30; juz++) {
+    const claim = claims.get(juz);
+    const cell = document.createElement("button");
+    cell.type = "button";
+    cell.className = "juz" + (claim ? (claim.status === 2 ? " read" : " taken") : "") + (claim && claim.owner === me ? " mine" : "");
+    const n = document.createElement("span");
+    n.className = "n"; n.textContent = juz;
+    const who = document.createElement("span");
+    who.className = "who"; who.textContent = claim ? claim.name : "boş";
+    cell.append(n, who);
+    cell.addEventListener("click", () => openJuz(juz));
+    grid.append(cell);
+  }
+}
+
+function openJuz(juz) {
+  const claim = claims.get(juz);
+  $("dlg-title").textContent = juz + ". Cüz";
+  $("dlg-error").textContent = "";
+  $("dlg-actions").replaceChildren();
+  hide("dlg-name-form");
+  if (!claim) {
+    $("dlg-body").textContent = "Bu cüz henüz alınmadı.";
+    $("dlg-name").value = localStorage.getItem(NAME_KEY) || "";
+    show("dlg-name-form");
+  } else if (claim.owner === me) {
+    $("dlg-body").textContent = claim.status === 2 ? "Bu cüzü okudunuz. Allah kabul etsin." : "Bu cüz sizde.";
+    addAction(claim.status === 2 ? "Okumadım olarak işaretle" : "Okudum ✓", "", () => setStatus(juz, claim.status === 2 ? 1 : 2));
+    addAction("Cüzü bırak", "danger", () => release(juz));
+  } else {
+    $("dlg-body").textContent = `Bu cüzü ${claim.name} aldı` + (claim.status === 2 ? " ve okudu." : ".");
+  }
+  $("dlg").showModal();
+}
+
+function addAction(title, style, handler) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.textContent = title;
+  if (style) button.className = style;
+  button.addEventListener("click", async () => {
+    button.disabled = true;
+    try { await handler(); $("dlg").close(); } catch (error) { $("dlg-error").textContent = friendly(error); button.disabled = false; }
+  });
+  $("dlg-actions").append(button);
+}
+
+$("dlg-close").addEventListener("click", () => $("dlg").close());
+
+$("dlg-name-form").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const name = $("dlg-name").value.trim();
+  if (!name) { $("dlg-error").textContent = "Lütfen adınızı yazın."; return; }
+  const juz = Number($("dlg-title").textContent.split(".")[0]);
+  $("dlg-claim").disabled = true;
+  try {
+    await userId();
+    const { error } = await supabase.from("hatim_juz").insert({ hatim_id: hatim.id, juz, name, status: 1 });
+    if (error && error.code === "23505") throw new Error("Bu cüz az önce başkası tarafından alındı.");
+    if (error) throw error;
+    localStorage.setItem(NAME_KEY, name);
+    remember(hatim);
+    $("dlg").close();
+    await refresh();
+  } catch (error) {
+    $("dlg-error").textContent = friendly(error);
+    await refresh();
+  } finally {
+    $("dlg-claim").disabled = false;
+  }
+});
+
+async function setStatus(juz, status) {
+  const { data, error } = await supabase.from("hatim_juz")
+    .update({ status, updated_at: new Date().toISOString() })
+    .eq("hatim_id", hatim.id).eq("juz", juz).select();
+  if (error) throw error;
+  if (!data.length) throw new Error("Bu cüzü yalnızca alan kişi değiştirebilir.");
+  await refresh();
+}
+
+async function release(juz) {
+  const { data, error } = await supabase.from("hatim_juz")
+    .delete().eq("hatim_id", hatim.id).eq("juz", juz).select();
+  if (error) throw error;
+  if (!data.length) throw new Error("Bu cüzü yalnızca alan kişi bırakabilir.");
+  await refresh();
+}
+
+async function refresh() {
+  try { await loadClaims(); renderGrid(); $("grid-error").textContent = ""; }
+  catch (error) { $("grid-error").textContent = friendly(error); }
+}
+
+$("share-btn").addEventListener("click", async () => {
+  const url = hatimURL(hatim.code);
+  let text = `📖 "${hatim.title}" hatmine katılın, bir cüz alın.`;
+  if (hatim.dua_date) text += "\nHatim duası: " + new Date(hatim.dua_date).toLocaleString("tr-TR", { dateStyle: "long", timeStyle: "short" });
+  if (navigator.share) {
+    try { await navigator.share({ title: hatim.title, text, url }); } catch { /* vazgeçildi */ }
+  } else {
+    await navigator.clipboard.writeText(text + "\n" + url);
+    $("share-btn").textContent = "Bağlantı kopyalandı ✓";
+    setTimeout(() => { $("share-btn").textContent = "Paylaş"; }, 2000);
+  }
+});
+
+// MARK: Başlangıç
+
+(async () => {
+  const code = (new URLSearchParams(location.search).get("k") || "").toUpperCase();
+  try {
+    me = await userId();
+    if (!/^[A-Z0-9]{6}$/.test(code)) { renderHome(); return; }
+    hatim = await loadHatim(code);
+    if (!hatim) { renderHome(); $("join-error").textContent = "Bu koda ait hatim bulunamadı."; return; }
+    await loadClaims();
+    renderHatim();
+    // Başkalarının aldığı cüzler kendiliğinden görünsün.
+    setInterval(() => { if (!document.hidden && !$("dlg").open) refresh(); }, 15000);
+  } catch (error) {
+    fatal(friendly(error));
+  }
+})();
+</script>
+</body>
+</html>
