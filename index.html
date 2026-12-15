@@ -135,10 +135,14 @@
         <button id="share-btn">Paylaş</button>
         <a class="button secondary" id="app-link" href="#">Uygulamada aç</a>
       </div>
+      <div class="row">
+        <button class="secondary" id="report-btn">Uygunsuz içeriği bildir</button>
+        <button class="danger hidden" id="delete-hatim">Hatmi sil</button>
+      </div>
     </div>
     <div class="card">
       <h2>Cüzler</h2>
-      <div class="muted">Boş bir cüze dokunup adınızı yazın. Okuyunca "okudum" olarak işaretleyin.</div>
+      <div class="muted">Boş bir cüze dokunup adınızı yazın; adınızı hatim koduna sahip herkes görür. Okuyunca "okudum" olarak işaretleyin.</div>
       <div class="grid" id="grid"></div>
       <div class="legend">
         <span><span class="dot" style="background:var(--raised);border:1px solid var(--divider)"></span>Boş</span>
@@ -154,7 +158,8 @@
   <section id="fatal" class="card hidden"><div class="error" id="fatal-text"></div></section>
 
   <footer class="muted">
-    <a href="namazkocu://">Namaz Koçu</a> · iPhone uygulamasında da aynı hatim görünür.
+    <a href="namazkocu://">Namaz Koçu</a> · iPhone uygulamasında da aynı hatim görünür.<br>
+    <a href="gizlilik.html">Gizlilik</a> · <a href="destek.html">Destek ve iletişim</a> · <a href="#" id="delete-data">Verilerimi sil</a>
   </footer>
 </main>
 
@@ -196,7 +201,11 @@ if (!SUPABASE_URL || !SUPABASE_ANON_KEY) {
   throw new Error("Supabase yapılandırılmadı");
 }
 
-const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { persistSession: true, autoRefreshToken: true } });
+const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+  auth: { persistSession: true, autoRefreshToken: true },
+  // Veritabanı hatmi yalnızca kodunu bilenlere gösterir.
+  global: { headers: { "x-hatim-code": (new URLSearchParams(location.search).get("k") || "").toUpperCase().replace(/[^A-Z0-9]/g, "") } },
+});
 
 async function userId() {
   const { data } = await supabase.auth.getSession();
@@ -317,9 +326,38 @@ function renderHatim() {
   $("h-dua").textContent = hatim.dua_date
     ? "Hatim duası: " + new Date(hatim.dua_date).toLocaleString("tr-TR", { dateStyle: "long", timeStyle: "short" })
     : "";
+  $("delete-hatim").classList.toggle("hidden", hatim.owner !== me);
   $("app-link").href = "namazkocu://hatim/" + hatim.code;
   renderGrid();
 }
+
+async function report(juz) {
+  const reason = (prompt("Sorunu kısaca yazın:") || "").trim().slice(0, 500);
+  if (!reason) return;
+  const { error } = await supabase.from("hatim_reports").insert({ hatim_id: hatim.id, juz, reason });
+  alert(error ? friendly(error) : "Bildiriminiz alındı. En kısa sürede incelenecek.");
+}
+
+$("report-btn").addEventListener("click", () => report(null));
+
+$("delete-hatim").addEventListener("click", async () => {
+  if (!confirm("Hatim ve tüm cüzleri herkes için silinsin mi? Bu geri alınamaz.")) return;
+  const { data, error } = await supabase.from("hatims").delete().eq("id", hatim.id).select();
+  if (error || !data.length) { $("grid-error").textContent = error ? friendly(error) : "Hatmi yalnızca oluşturan silebilir."; return; }
+  localStorage.setItem(MINE_KEY, JSON.stringify(mine().filter((h) => h.code !== hatim.code)));
+  location.href = "./";
+});
+
+$("delete-data").addEventListener("click", async (event) => {
+  event.preventDefault();
+  if (!confirm("Bu tarayıcıdan oluşturduğunuz hatimler ve aldığınız cüzler herkes için silinsin mi? Bu geri alınamaz.")) return;
+  const { error } = await supabase.rpc("delete_my_data");
+  if (error) { alert(friendly(error)); return; }
+  await supabase.auth.signOut({ scope: "local" });
+  localStorage.removeItem(MINE_KEY); localStorage.removeItem(NAME_KEY);
+  alert("Verileriniz silindi.");
+  location.href = "./";
+});
 
 function renderGrid() {
   const read = [...claims.values()].filter((c) => c.status === 2).length;
@@ -361,6 +399,8 @@ function openJuz(juz) {
     addAction("Cüzü bırak", "danger", () => release(juz));
   } else {
     $("dlg-body").textContent = `Bu cüzü ${claim.name} aldı` + (claim.status === 2 ? " ve okudu." : ".");
+    if (hatim.owner === me) addAction("Cüzü boşalt", "danger", () => release(juz));
+    addAction("Bu adı bildir", "secondary", () => report(juz));
   }
   $("dlg").showModal();
 }
